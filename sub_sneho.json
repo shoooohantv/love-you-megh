@@ -1,0 +1,8 @@
+{
+    "endpoint": "https://fcm.googleapis.com/fcm/send/eCyr-DcK4To:APA91bFcqzLvGkkJqvpNQzvn69pN2H-4TfthXxc6fyQaMRo_silKaI1KX-rLk6cprPlUAio1k04EYkn29ZhjFhFWUTRvdLAjq0iO8xKpB6Pk1htzz-NnntaIDB8AkAUsDhEw85dmynMN",
+    "expirationTime": null,
+    "keys": {
+        "p256dh": "BHmRfn-cUJUeChGRJcr9kGxA4vPMuJ5G-bIrQdmucRRM77biTxj2iIIIzWPnkcBfHoK-l2dCEnoZxBngP4un9L0",
+        "auth": "ukzBT_eqgTwmNjsa2IJSOA"
+    }
+}

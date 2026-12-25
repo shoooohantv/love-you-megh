@@ -1,0 +1,8 @@
+{
+    "endpoint": "https://updates.push.services.mozilla.com/wpush/v2/gAAAAABqJses8_vfH3S17nx_-PntBtxgdhmyGl4iv_32OEEUpUQqxCnAHdx5kqy9LTHdHhB9Wq7dA9gqr_Gui9SaYu4VCbqVBD03r7WejkFHYihFxCP8Sv4emYGJBk6HfpH9r7OYEUqYddlIcrpJLOlG0eDl6NC5EHBUiV2tLlEOVADSXURMDoQ",
+    "expirationTime": null,
+    "keys": {
+        "auth": "lWsmMCEoD6BaLwfSHoIQmw",
+        "p256dh": "BJxycH1LTTAnQOoZjYbvYKP3IFa8e869uYOZ7-PpPpMBCCf4bNWtkZCzBWcwi3gLUfYP5reG-EmzEgxec9G-P_s"
+    }
+}

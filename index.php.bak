@@ -1,0 +1,342 @@
+<?php
+// index.php - Final: Premium Love page with two-way Web Push
+$name_husband = 'Sneho';
+$name_wife = 'Megh';
+$accent = '#FF4DA6';
+
+// PUBLIC VAPID key (from your generator)
+$PUBLIC_VAPID = 'BIhbrapnjF8F_QsrYNyqHxX2xqa7HoKO34-396IyNV0wqnQiaOKhj6B48sZ2Un9oUXs8zndd5Hj0lykVmzCegfw';
+
+// Endpoints (server files placed in same folder)
+$SAVE_SUB_URL = 'save-subscription.php';
+$PUSH_URL = 'push.php';
+?>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Love You <?= htmlspecialchars($name_wife) ?></title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="description" content="A refined, elegant love countdown for <?= htmlspecialchars($name_wife) ?>." />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Great+Vibes&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg-1:#0f1724; --bg-2:#071129; --accent: <?= htmlspecialchars($accent) ?>;
+      --muted: rgba(255,255,255,0.72); --radius:18px; --safe-pad: env(safe-area-inset-bottom,16px);
+    }
+    *{box-sizing:border-box} html,body{height:100%}
+    body{
+      margin:0; font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;
+      background: linear-gradient(180deg,var(--bg-1) 0%, var(--bg-2) 100%);
+      color:#fff; -webkit-font-smoothing:antialiased; display:flex; align-items:center; justify-content:center; padding:28px;
+    }
+    .card { width:min(1080px,98%); max-width:1120px; border-radius:var(--radius); overflow:hidden;
+           display:grid; grid-template-columns:1fr 420px; gap:36px; padding:30px;
+           background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+           box-shadow:0 12px 50px rgba(2,6,23,0.6); position:relative; }
+    @media (max-width:920px){ body{padding:20px} .card{grid-template-columns:1fr; padding:20px; gap:18px;} }
+    .hero{z-index:1;padding:6px 4px;}
+    h1{margin:0 0 6px; font-family:"Great Vibes",cursive; color:#fff; font-size:clamp(40px,8vw,72px); line-height:0.9;
+        text-shadow:0 8px 30px rgba(255,77,166,0.08);}
+    .title-sub{margin:10px 0 18px; color:rgba(255,255,255,0.92); font-size:clamp(14px,3.4vw,17px); max-width:60ch; line-height:1.5;}
+    .cta-row{display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-top:8px;}
+    .btn{ -webkit-tap-highlight-color:transparent; display:inline-flex; align-items:center; gap:10px; padding:14px 18px;
+          border-radius:12px; font-weight:800; font-size:16px; border:none; cursor:pointer; color:#fff;
+          background: linear-gradient(90deg,var(--accent), rgba(255,77,166,0.92)); box-shadow:0 12px 30px rgba(255,77,166,0.10);
+          transition: transform .14s ease, box-shadow .14s ease, opacity .14s; }
+    .btn:active{ transform: translateY(1px) scale(0.996) }
+    .btn.full{ width:100%; justify-content:center; }
+    .btn.ghost{ background:transparent; border:1px solid rgba(255,255,255,0.06); color:var(--muted); font-weight:700; box-shadow:none; }
+    @media (max-width:520px){ .cta-row{flex-direction:column; gap:12px} .btn{padding:16px; font-size:18px; border-radius:14px} .btn.ghost{padding:14px} }
+    .panel{ background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border-radius:14px; padding:18px;
+            border:1px solid rgba(255,255,255,0.04); display:flex; flex-direction:column; align-items:center; gap:10px; backdrop-filter: blur(6px); min-width:180px; z-index:1;}
+    .count-title{ align-self:flex-start; padding:8px 10px; border-radius:10px; font-size:13px; color:var(--muted);
+                  background: rgba(255,255,255,0.015); border:1px solid rgba(255,255,255,0.02); }
+    .count-main{text-align:center;padding:8px 4px;}
+    .big-time{font-weight:800;font-size:18px;color:#fff;} .big-numeric{margin-top:6px;font-size:28px;font-weight:800;color:var(--accent);}
+    .sub-muted{color:rgba(255,255,255,0.78);font-size:14px;margin-top:6px;}
+    .small{font-size:13px;color:rgba(255,255,255,0.65);} footer{color:rgba(255,255,255,0.45);font-size:12px;margin-top:6px;}
+    .svg-heart{width:140px;height:140px;filter:drop-shadow(0 8px 28px rgba(0,0,0,0.6));} @media (max-width:520px){ .svg-heart{width:120px;height:120px}}
+    .kiss-layer,.spark-layer{position:absolute; inset:0; pointer-events:none; z-index:9998;}
+    .kiss-emoji{position:fixed;font-size:28px;transform:translate(-50%,-50%) scale(0.9);opacity:0; will-change:transform,opacity,left,top; text-shadow:0 6px 18px rgba(0,0,0,0.35); pointer-events:none; z-index:10005;}
+    .spark{position:fixed;width:10px;height:10px;border-radius:50%;pointer-events:none;opacity:0; transform:translate(-50%,-50%) scale(0.6); z-index:10004;}
+    .subline{font-size:13px;color:rgba(255,255,255,0.68);margin-top:8px;} .status{font-size:13px;color:rgba(255,255,255,0.9);padding:6px 10px;border-radius:999px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.02);}
+    .toast{position:fixed; left:50%; transform:translateX(-50%) translateY(14px); bottom:calc(16px + var(--safe-pad)); background:rgba(0,0,0,0.6); padding:10px 14px; border-radius:999px; color:#fff; font-weight:700; font-size:14px; opacity:0; pointer-events:none; z-index:10010;}
+    .mini-btn{font-size:13px;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,0.04); background: rgba(0,0,0,0.06); color:var(--muted); cursor:pointer;}
+  </style>
+</head>
+<body>
+  <div class="card" role="main" aria-labelledby="pageTitle">
+    <canvas id="particleCanvas" class="canvas-bg" aria-hidden="true" style="position:absolute; inset:0; z-index:0;"></canvas>
+
+    <div class="hero" aria-hidden="false">
+      <h1 id="pageTitle">Love You <?= htmlspecialchars($name_wife) ?></h1>
+
+      <div class="title-sub">
+        To <?= htmlspecialchars($name_wife) ?> — every quiet morning and late-night thought finds me smiling because of you. This page is a small, elegant reminder that you are loved — thoughtfully designed.
+      </div>
+
+      <div class="cta-row" role="region" aria-label="Actions">
+        <!-- PRIMARY: Kiss Sneho -->
+        <button class="btn full" id="btn-kiss-sneho" type="button">💋 Kiss <?= htmlspecialchars($name_husband) ?></button>
+
+        <!-- SECONDARY: Kiss Megh -->
+        <button class="btn ghost full" id="btn-kiss-megh" type="button">💋 Kiss <?= htmlspecialchars($name_wife) ?></button>
+      </div>
+
+      <div class="subline">
+        <span class="status" id="regStatus">Subscriptions: <strong id="subSummary">none</strong></span>
+        &nbsp;&nbsp;
+        <button class="mini-btn" id="reg-as-sneho">Register as <?= htmlspecialchars($name_husband) ?></button>
+        <button class="mini-btn" id="reg-as-megh">Register as <?= htmlspecialchars($name_wife) ?></button>
+      </div>
+    </div>
+
+    <aside class="panel" aria-label="Love countdown panel">
+      <div class="count-title">Sneho & Megh's Love Countdown</div>
+
+      <div class="count-main" id="countMain">
+        <div class="big-time" id="togetherYMD">— years • — months • — days</div>
+        <div class="big-numeric" id="togetherClock">00:00:00</div>
+        <div class="sub-muted" id="togetherTotal">Total days: — • Total hours: —</div>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:12px; margin-top:8px;">
+        <svg class="svg-heart" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Animated heart">
+          <defs>
+            <linearGradient id="gA" x1="0" x2="1">
+              <stop offset="0" stop-color="<?= htmlspecialchars($accent) ?>" stop-opacity="1"/>
+              <stop offset="1" stop-color="#FF9ACD" stop-opacity="0.95"/>
+            </linearGradient>
+            <filter id="blur" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="6" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <g transform="translate(100,90)"><ellipse rx="60" ry="40" fill="url(#gA)" opacity="0.12" filter="url(#blur)" /></g>
+          <g transform="translate(100,100)" id="heartGroup" style="transform-origin:center;">
+            <path d="M0,-34 C22,-64 68,-44 68,-6 C68,28 32,52 0,70 C-32,52 -68,28 -68,-6 C-68,-44 -22,-64 0,-34 Z"
+              fill="url(#gA)" stroke="rgba(255,255,255,0.06)" stroke-width="1.6" />
+          </g>
+        </svg>
+      </div>
+
+      <div class="small">We met on <strong>24 February 2025</strong></div>
+      <footer>Made with 🤍 Sneho • <?= date('Y') ?></footer>
+    </aside>
+
+    <div class="kiss-layer" id="kissLayer" aria-hidden="true"></div>
+    <div class="spark-layer" id="sparkLayer" aria-hidden="true"></div>
+  </div>
+
+  <div class="toast" id="toast">Sent a kiss 💋</div>
+
+<script>
+/* ---- Configuration (from PHP) ---- */
+const PUBLIC_VAPID = <?= json_encode($PUBLIC_VAPID) ?>;
+const SAVE_SUB_URL = <?= json_encode($SAVE_SUB_URL) ?>;
+const PUSH_URL = <?= json_encode($PUSH_URL) ?>;
+const HUSBAND = <?= json_encode($name_husband) ?>;
+const WIFE = <?= json_encode($name_wife) ?>;
+
+/* --- UI nodes --- */
+const btnKissSneho = document.getElementById('btn-kiss-sneho');
+const btnKissMegh = document.getElementById('btn-kiss-megh');
+const regSnehoBtn = document.getElementById('reg-as-sneho');
+const regMeghBtn = document.getElementById('reg-as-megh');
+const subSummary = document.getElementById('subSummary');
+const toast = document.getElementById('toast');
+const heartGroup = document.getElementById('heartGroup');
+
+/* ----- Countup logic (keeps previous approach) ----- */
+(function(){
+  const metISO = '2025-02-24T00:00:00';
+  const metDate = new Date(metISO);
+  const togetherYMD = document.getElementById('togetherYMD');
+  const togetherClock = document.getElementById('togetherClock');
+  const togetherTotal = document.getElementById('togetherTotal');
+
+  function computeYMD(start, now) {
+    let y = now.getFullYear() - start.getFullYear();
+    let m = now.getMonth() - start.getMonth();
+    let d = now.getDate() - start.getDate();
+    if (d < 0) { const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0); d += prevMonth.getDate(); m -= 1; }
+    if (m < 0) { m += 12; y -= 1; }
+    return { years: y, months: m, days: d };
+  }
+  function fmtTwo(n){ return String(n).padStart(2,'0') }
+  function totalCounts(ms) {
+    const totalSeconds = Math.floor(ms / 1000);
+    const totalHours = Math.floor(totalSeconds / 3600);
+    const totalDays = Math.floor(totalHours / 24);
+    return { totalDays, totalHours, totalSeconds };
+  }
+
+  function updateCount(){
+    const now = new Date();
+    const diff = now - metDate;
+    if (diff < 0){ togetherYMD.textContent = 'We will meet soon ✨'; togetherClock.textContent = '00:00:00'; togetherTotal.textContent = ''; return; }
+    const ymd = computeYMD(metDate, now);
+    togetherYMD.textContent = `${ymd.years} year${ymd.years!==1?'s':''} • ${ymd.months} month${ymd.months!==1?'s':''} • ${ymd.days} day${ymd.days!==1?'s':''}`;
+    let ann = new Date(metDate.getTime()); ann.setFullYear(ann.getFullYear() + ymd.years); ann.setMonth(ann.getMonth() + ymd.months); ann.setDate(ann.getDate() + ymd.days);
+    if (ann > now) ann = new Date(ann.getTime() - 24*3600*1000);
+    let msSinceAnn = now - ann; if (msSinceAnn < 0) msSinceAnn = 0;
+    const hh = Math.floor(msSinceAnn / (1000*60*60));
+    const mm = Math.floor(msSinceAnn % (1000*60*60) / (1000*60));
+    const ss = Math.floor(msSinceAnn % (1000*60) / 1000);
+    togetherClock.textContent = `${fmtTwo(hh)}:${fmtTwo(mm)}:${fmtTwo(ss)}`;
+    const totals = totalCounts(diff);
+    togetherTotal.textContent = `Total days: ${totals.totalDays.toLocaleString()} • Total hours: ${totals.totalHours.toLocaleString()}`;
+  }
+
+  updateCount();
+  setInterval(updateCount, 1000);
+})();
+
+/* ----- Particles (lightweight) ----- */
+(function(){
+  const canvas = document.getElementById('particleCanvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  function rand(a,b){ return Math.random()*(b-a)+a }
+  function init(){
+    const rect = document.querySelector('.card').getBoundingClientRect();
+    canvas.style.position = 'absolute'; canvas.style.left = rect.left + 'px'; canvas.style.top = rect.top + 'px';
+    canvas.width = rect.width; canvas.height = rect.height;
+    particles = [];
+    const count = Math.max(8, Math.floor(canvas.width/140));
+    for(let i=0;i<count;i++) particles.push({x:rand(0,canvas.width),y:rand(0,canvas.height),r:rand(0.6,2.2),vx:rand(-0.25,0.25),vy:rand(-0.15,0.15),alpha:rand(0.06,0.26)});
+  }
+  function render(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    const g = ctx.createLinearGradient(0,0,0,canvas.height); g.addColorStop(0,'rgba(255,255,255,0.0)'); g.addColorStop(1,'rgba(0,0,0,0.12)');
+    ctx.fillStyle = g; ctx.fillRect(0,0,canvas.width,canvas.height);
+    for(const p of particles){ p.x += p.vx; p.y += p.vy;
+      if(p.x < -10) p.x = canvas.width + 10;
+      if(p.x > canvas.width + 10) p.x = -10;
+      if(p.y < -10) p.y = canvas.height + 10;
+      if(p.y > canvas.height + 10) p.y = -10;
+      ctx.beginPath(); ctx.fillStyle = 'rgba(255,255,255,'+p.alpha+')'; ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
+    }
+    requestAnimationFrame(render);
+  }
+  window.addEventListener('resize', ()=>{ clearTimeout(window._pfd); window._pfd=setTimeout(init,120); });
+  window.addEventListener('load', ()=>{ init(); render(); });
+  init(); render();
+})();
+
+/* ----- Push subscription & registration ----- */
+async function registerServiceWorker(){
+  if (!('serviceWorker' in navigator)) throw new Error('Service workers not supported');
+  return await navigator.serviceWorker.register('/service-worker.js');
+
+}
+async function askPermission(){ const p = await Notification.requestPermission(); return p === 'granted'; }
+async function subscribeUserToPush(){
+  const sw = await registerServiceWorker();
+  return await sw.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(PUBLIC_VAPID) });
+}
+function urlBase64ToUint8Array(base64String) {
+  const padding = '='.repeat((4 - base64String.length % 4) % 4);
+  const base64 = (base64String + padding).replace(/\-/g, '+').replace(/_/g, '/');
+  const rawData = window.atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
+  return outputArray;
+}
+async function saveSubscription(role, subscription, secret){
+  await fetch(SAVE_SUB_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ role, subscription, secret }) });
+}
+async function registerRole(role){
+  try{
+    // prompt for the registration secret (must match server $REGISTRATION_SECRET)
+    const userSecret = prompt('Enter the registration secret to register as ' + (role === 'sneho' ? HUSBAND : WIFE) + '.');
+    if (!userSecret) { alert('Registration cancelled.'); return; }
+
+    const granted = await askPermission();
+    if (!granted) { alert('Please allow notifications to register.'); return; }
+    const sub = await subscribeUserToPush();
+
+    // Save subscription with secret (server will validate)
+    await fetch(SAVE_SUB_URL, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ role, subscription: sub, secret: userSecret })
+    });
+
+    updateStatus();
+    alert('Registered as ' + (role === 'sneho' ? HUSBAND : WIFE));
+  }catch(err){
+    console.error(err);
+    alert('Failed to register for push: ' + (err && err.message ? err.message : err));
+  }
+}
+async function updateStatus(){
+  try{
+    const r = await fetch('subscription-status.php');
+    if (r.ok){
+      const j = await r.json();
+      const parts = [];
+      if (j.sneho) parts.push('Sneho');
+      if (j.megh) parts.push('Megh');
+      subSummary.textContent = parts.length ? parts.join(', ') : 'none';
+      return;
+    }
+  }catch(e){}
+  // fallback: try HEAD on files
+  try {
+    const check = await fetch('sub_megh.json', {method:'HEAD'});
+    const check2 = await fetch('sub_sneho.json', {method:'HEAD'});
+    const parts = [];
+    if (check.ok) parts.push('Megh');
+    if (check2.ok) parts.push('Sneho');
+    subSummary.textContent = parts.length ? parts.join(', ') : 'none';
+  } catch(e){}
+}
+
+/* ----- Kiss animation + toast ----- */
+function showToast(){ toast.style.transition = 'none'; toast.style.opacity = '1'; toast.style.transform = 'translateX(-50%) translateY(0)'; setTimeout(()=>{ toast.style.transition = 'opacity .34s ease, transform .34s ease'; toast.style.opacity = '0'; toast.style.transform = 'translateX(-50%) translateY(14px)'; },900); }
+function centerOf(el){ const r = el.getBoundingClientRect(); return { x:r.left + r.width/2, y: r.top + r.height/2, w: r.width, h: r.height }; }
+function doKissEffectFrom(senderBtn){
+  const from = centerOf(senderBtn);
+  const to = centerOf(heartGroup);
+  for (let i=0;i<6;i++){
+    const el = document.createElement('div'); el.className='kiss-emoji'; el.innerHTML='💋';
+    const sx = from.x + (Math.random()*from.w - from.w/2)*0.6; const sy = from.y + (Math.random()*from.h - from.h/2)*0.3;
+    el.style.left = sx + 'px'; el.style.top = sy + 'px'; el.style.opacity='1'; document.body.appendChild(el);
+    (function(node, sx, sy, idx){ setTimeout(()=>{ const dx = to.x - sx + (Math.random()*24-12); const dy = to.y - sy + (Math.random()*12-6); node.style.transition = 'transform 680ms cubic-bezier(.15,.9,.18,1), opacity 420ms linear'; node.style.transform = `translate(${dx}px, ${dy}px) scale(0.6)`; node.style.opacity='0'; setTimeout(()=>node.remove(),820); }, idx*70); })(el, sx, sy, i);
+  }
+  setTimeout(()=> spawnHeartSparks(centerOf(heartGroup)), 340);
+}
+function spawnHeartSparks(target){
+  for (let i=0;i<10;i++){
+    const dot = document.createElement('div'); dot.className='spark';
+    dot.style.left = (target.x + (Math.random()*40-20)) + 'px'; dot.style.top = (target.y + (Math.random()*40-20)) + 'px';
+    const colors = [getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '<?= htmlspecialchars($accent) ?>','#FFD6E9','#FF9ACD','#FFF2F7'];
+    dot.style.background = colors[Math.floor(Math.random()*colors.length)]; dot.style.opacity='0'; dot.style.zIndex=10005; document.body.appendChild(dot);
+    setTimeout(()=>{ dot.style.transition='transform 900ms cubic-bezier(.2,.9,.2,1), opacity 900ms'; const tx = (Math.random()*2-1)*90; const ty = - (Math.random()*130+20); const s = 0.8 + Math.random()*0.9; dot.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`; dot.style.opacity='0'; setTimeout(()=>dot.remove(),920); }, i*28);
+  }
+}
+
+/* ----- Button wiring ----- */
+regSnehoBtn.addEventListener('click', ()=> registerRole('sneho'));
+regMeghBtn.addEventListener('click', ()=> registerRole('megh'));
+
+btnKissSneho.addEventListener('click', async ()=>{
+  showToast();
+  doKissEffectFrom(btnKissSneho);
+  try { await fetch(PUSH_URL + '?target=sneho', { method:'POST' }); } catch(e){ console.error('Push request error', e); }
+});
+btnKissMegh.addEventListener('click', async ()=>{
+  showToast();
+  doKissEffectFrom(btnKissMegh);
+  try { await fetch(PUSH_URL + '?target=megh', { method:'POST' }); } catch(e){ console.error('Push request error', e); }
+});
+
+/* On load - update subscription status */
+updateStatus();
+</script>
+</body>
+</html>
